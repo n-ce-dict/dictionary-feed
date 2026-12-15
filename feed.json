@@ -1,0 +1,9 @@
+{
+    "schema":  1,
+    "published_at":  "2026-12-15T17:49:45Z",
+    "sha256":  "3b01bc742f4ac5d29e0e13ffa37c8b16ec001ff4a5ef38c2df6b99bd25d1688e",
+    "bytes":  3991519,
+    "entries":  125591,
+    "download_url":  "https://github.com/n-ce-dict/dictionary-feed/releases/download/cedict-20261215/cedict_1_0_ts_utf-8_mdbg.zip",
+    "attribution":  "CC-CEDICT (CC BY-SA 4.0); distributed via MDBG"
+}
