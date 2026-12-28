@@ -27,15 +27,20 @@ jobs:
           KEEP: "5"
         run: |
           set -euo pipefail
+          # Pure REST deletes on purpose: gh release delete shells out to git
+          # for tag cleanup and the runner has no checkout (first test run
+          # 2026-12-28 died on "failed to run git: not a git repository").
           # Newest first by publish time; drafts (null published_at) skipped.
           gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq 'sort_by(.published_at) | map(select(.published_at != null)) | reverse | .[].tag_name' > /tmp/tags.txt
-          total=$(wc -l < /tmp/tags.txt)
+            --jq 'sort_by(.published_at) | map(select(.published_at != null)) | reverse | .[] | "\(.id) \(.tag_name)"' > /tmp/rels.txt
+          total=$(wc -l < /tmp/rels.txt)
           echo "Releases present: ${total}, keeping newest ${KEEP}."
           if [ "${total}" -le "${KEEP}" ]; then
             exit 0
           fi
-          tail -n +"$((KEEP + 1))" /tmp/tags.txt | while read -r tag; do
-            echo "Deleting release ${tag}"
-            gh release delete "${tag}" --cleanup-tag -y
+          tail -n +"$((KEEP + 1))" /tmp/rels.txt | while read -r id tag; do
+            echo "Deleting release ${tag} (id ${id})"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}" \
+              || echo "tag ${tag} already absent"
           done
