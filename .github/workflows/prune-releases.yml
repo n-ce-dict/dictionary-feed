@@ -1,0 +1,41 @@
+name: Prune old releases
+
+# Keeps only the newest KEEP releases in this repo. The app consumes exactly
+# one snapshot (feed.json -> current zip); older releases have no consumer.
+# Runs right after every publish (the precise trigger) plus a weekly cron as
+# a safety net, and on demand from the Actions tab.
+
+on:
+  release:
+    types: [published]
+  schedule:
+    # Mondays 04:17 UTC (Sunday evening US Eastern). GitHub may delay
+    # scheduled workflows under load; the release trigger carries precision.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete releases older than the newest KEEP
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP: "5"
+        run: |
+          set -euo pipefail
+          # Newest first by publish time; drafts (null published_at) skipped.
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq 'sort_by(.published_at) | map(select(.published_at != null)) | reverse | .[].tag_name' > /tmp/tags.txt
+          total=$(wc -l < /tmp/tags.txt)
+          echo "Releases present: ${total}, keeping newest ${KEEP}."
+          if [ "${total}" -le "${KEEP}" ]; then
+            exit 0
+          fi
+          tail -n +"$((KEEP + 1))" /tmp/tags.txt | while read -r tag; do
+            echo "Deleting release ${tag}"
+            gh release delete "${tag}" --cleanup-tag -y
+          done
