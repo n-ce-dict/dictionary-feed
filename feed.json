@@ -1,9 +1,9 @@
 {
     "schema":  1,
-    "published_at":  "2026-12-28T06:14:13Z",
-    "sha256":  "7fd720028f5cee56d8c891a2abc466c00b45e2d1b9839bee06542f7f932b6266",
-    "bytes":  3994599,
-    "entries":  125683,
-    "download_url":  "https://github.com/n-ce-dict/dictionary-feed/releases/download/cedict-20261228/cedict_1_0_ts_utf-8_mdbg.zip",
+    "published_at":  "2026-12-29T21:55:53Z",
+    "sha256":  "80baf12fa58a09e08fdabc57e60a6c1f933edee5d3529bec8f39140ae66ab28d",
+    "bytes":  3994808,
+    "entries":  125680,
+    "download_url":  "https://github.com/n-ce-dict/dictionary-feed/releases/download/cedict-20261229/cedict_1_0_ts_utf-8_mdbg.zip",
     "attribution":  "CC-CEDICT (CC BY-SA 4.0); distributed via MDBG"
 }
